@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Management</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #fffdf8;
+      --line: #d9cfbe;
+      --text: #1f2937;
+      --accent: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: linear-gradient(180deg, #f7f3ea 0%, #efe6d6 100%);
+      color: var(--text);
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+    h1, h2 { margin: 0 0 12px; }
+    p { margin: 0 0 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(60, 40, 10, 0.08);
+    }
+    input, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font: inherit;
+      margin-bottom: 10px;
+    }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #6b7280;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #2b2118;
+      color: #f9efe0;
+      padding: 14px;
+      border-radius: 12px;
+      min-height: 180px;
+      margin: 0;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Car Management View</h1>
+    <p>Simple frontend for testing the MVC backend.</p>
+
+    <div class="grid">
+      <section>
+        <h2>Add Car</h2>
+        <input id="brand" placeholder="Brand" />
+        <input id="model" placeholder="Model" />
+        <input id="doors" type="number" placeholder="Doors" />
+        <input id="fuelType" placeholder="Fuel Type" />
+        <button id="createBtn">Create Car</button>
+      </section>
+
+      <section>
+        <h2>Find One</h2>
+        <input id="carId" type="number" placeholder="Car id" />
+        <button id="getOneBtn">Get Car</button>
+        <button id="deleteBtn" class="secondary">Delete Car</button>
+      </section>
+
+      <section>
+        <h2>All Cars</h2>
+        <button id="getAllBtn">Load Cars</button>
+      </section>
+    </div>
+
+    <section style="margin-top: 16px;">
+      <h2>Result</h2>
+      <pre id="output">Ready.</pre>
+    </section>
+  </main>
+
+  <script>
+    const output = document.getElementById('output');
+
+    const show = (data) => {
+      output.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    };
+
+    const request = async (url, options = {}) => {
+      const response = await fetch(url, options);
+      const data = await response.json().catch(() => ({ message: 'No JSON response' }));
+      show(data);
+      return data;
+    };
+
+    document.getElementById('createBtn').addEventListener('click', async () => {
+      const body = {
+        brand: document.getElementById('brand').value,
+        model: document.getElementById('model').value,
+        doors: Number(document.getElementById('doors').value),
+        fuelType: document.getElementById('fuelType').value,
+      };
+
+      await request('/cars', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    });
+
+    document.getElementById('getAllBtn').addEventListener('click', async () => {
+      await request('/cars');
+    });
+
+    document.getElementById('getOneBtn').addEventListener('click', async () => {
+      const id = document.getElementById('carId').value;
+      if (!id) return show('Enter a car id first.');
+      await request(`/cars/${id}`);
+    });
+
+    document.getElementById('deleteBtn').addEventListener('click', async () => {
+      const id = document.getElementById('carId').value;
+      if (!id) return show('Enter a car id first.');
+      await request(`/cars/${id}`, { method: 'DELETE' });
+    });
+  </script>
+</body>
+</html>
